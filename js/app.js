@@ -1,7 +1,7 @@
 /* ===== CONFIG ===== */
 const CONFIG = { whatsapp: '528662569229', moneda: '$' };
 
-let productos = [], carrito = [], detalleId = null, detalleQty = 1, scrollGuardado = 0;
+let productos = [], carrito = [], detalleId = null, detalleQty = 1, scrollGuardado = 0, tipoEntrega = 'domicilio';
 try { carrito = JSON.parse(localStorage.getItem('salchis_carrito') || '[]'); } catch (e) {}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -132,8 +132,23 @@ function cerrar(id) { (history.state && history.state.s) ? history.back() : hide
 function ir(de, a) { hide(de); show(a); history.replaceState({ s: a }, ''); }
 window.addEventListener('popstate', () => document.querySelectorAll('.overlay.on').forEach(o => hide(o.id)));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.overlay.on').forEach(o => cerrar(o.id)); });
-function abrirCheckout() { if (carrito.length) ir('sheet-carrito', 'sheet-checkout'); }
+
+function abrirCheckout() {
+  if (!carrito.length) return;
+  setEntrega('domicilio');           // reinicia a "domicilio" cada vez
+  ir('sheet-carrito', 'sheet-checkout');
+}
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 1600); }
+
+/* ===== TIPO DE ENTREGA: domicilio o local ===== */
+function setEntrega(t) {
+  tipoEntrega = t;
+  document.querySelectorAll('.et').forEach(b => b.classList.toggle('on', b.dataset.tipo === t));
+  const d = document.getElementById('campos-domicilio');
+  const l = document.getElementById('campos-local');
+  if (d) d.classList.toggle('hide', t !== 'domicilio');
+  if (l) l.classList.toggle('hide', t !== 'local');
+}
 
 /* ===== GESTO: deslizar hacia abajo para cerrar ===== */
 function gestos() {
@@ -167,7 +182,7 @@ function iniciarInstalacion() {
 async function instalar() { if (!dip) return; dip.prompt(); await dip.userChoice; dip = null; $('install').hidden = true; }
 function cerrarInstalar() { localStorage.setItem('salchis_inst', '1'); $('install').hidden = true; }
 
-/* ===== UBICACIÓN Y ORDEN ===== */
+/* ===== UBICACIÓN ===== */
 function usarUbicacion() {
   if (!navigator.geolocation) return toast('Tu navegador no permite ubicación');
   toast('Buscando ubicación…');
@@ -175,22 +190,40 @@ function usarUbicacion() {
     p => { $('ubicacion').value = `https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`; toast('📍 Ubicación agregada'); },
     () => toast('No se pudo obtener. Escribe tu dirección.'), { enableHighAccuracy: true, timeout: 10000 });
 }
+
+/* ===== ENVIAR PEDIDO ===== */
 function enviarPedido(e) {
   e.preventDefault();
-  const nombre = $('nombre').value.trim(), tel = $('telefono').value.trim(), dir = $('direccion').value.trim(),
-        ubi = $('ubicacion').value.trim(), notas = $('notas').value.trim();
+  const nombre = $('nombre').value.trim(), tel = $('telefono').value.trim();
+  const dir = ($('direccion')?.value || '').trim();
+  const ubi = ($('ubicacion')?.value || '').trim();
+  const notas = $('notas').value.trim();
+
   if (!carrito.length) return alert('Tu carrito está vacío.');
-  if (!dir && !ubi) return alert('Agrega tu dirección o comparte tu ubicación.');
+  if (tipoEntrega === 'domicilio' && !dir && !ubi)
+    return alert('Para entrega a domicilio, agrega tu dirección o comparte tu ubicación.');
+
   const d = new Date(), p2 = n => String(n).padStart(2, '0');
   const orden = Math.floor(1000 + Math.random() * 9000);
   const fecha = `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+
   let m = `*NUEVA ORDEN · LAS SALCHIS.COM*\n🧾 Orden: *#${orden}*\n🕒 Fecha: ${fecha}\n\n`;
+  m += tipoEntrega === 'domicilio'
+    ? '🚚 *Entrega:* A DOMICILIO\n'
+    : '🏪 *Entrega:* RECOGER EN LOCAL\n';
   m += `👤 *Cliente:* ${nombre}\n📞 *Teléfono:* ${tel}\n`;
-  if (dir) m += `🏠 *Dirección:* ${dir}\n`;
-  if (ubi) m += `📍 *Ubicación:* ${ubi}\n`;
+
+  if (tipoEntrega === 'domicilio') {
+    if (dir) m += `🏠 *Dirección:* ${dir}\n`;
+    if (ubi) m += `📍 *Ubicación:* ${ubi}\n`;
+  } else {
+    m += `📍 *Cliente recoge en el local:*\nhttps://maps.app.goo.gl/Ka2HLdpwe2PJpGoz8\n`;
+  }
+
   m += `\n🛒 *PRODUCTOS*\n`;
   carrito.forEach(i => m += `▪️ ${i.cantidad} x ${i.nombre} — ${money(i.precio * i.cantidad)}\n`);
   if (notas) m += `\n📝 *Notas:* ${notas}\n`;
   m += `\n━━━━━━━━━━━━━━\n💰 *TOTAL: ${money(total())}*\n━━━━━━━━━━━━━━`;
+
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(m)}`, '_blank');
 }
