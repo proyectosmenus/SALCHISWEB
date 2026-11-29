@@ -1,5 +1,5 @@
 /* ===== CONFIG ===== */
-const CONFIG = { whatsapp: '528662569229', moneda: '$' };
+const CONFIG = { whatsapp: '528661169457', moneda: '$' };
 
 let productos = [], carrito = [], detalleId = null, detalleQty = 1, scrollGuardado = 0, tipoEntrega = 'domicilio';
 try { carrito = JSON.parse(localStorage.getItem('salchis_carrito') || '[]'); } catch (e) {}
