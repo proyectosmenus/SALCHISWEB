@@ -16,7 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=5">
+<style>.chips,.sec-t,.dinfo .cat{display:none!important}</style>
 </head>
 <body>
 <header class="header">
@@ -88,6 +89,16 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=5"></script>
+<script>
+/* orden-alfabetico: todos los productos sueltos, sin categorías, de la A a la Z */
+function render() {
+  $('cargando').style.display = 'none';
+  const l = [...productos].sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es', { sensitivity: 'base' }));
+  $('productos').innerHTML = l.length
+    ? `<div class="grid">${l.map(tarjeta).join('')}</div>`
+    : '<p class="vacio">Pronto tendremos el menú aquí 🍽️</p>';
+}
+</script>
 </body>
 </html>
