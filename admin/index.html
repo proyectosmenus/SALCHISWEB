@@ -56,8 +56,7 @@ details.o .bd{font-size:.85rem;line-height:1.6;padding:8px 0 4px;color:#4d463c}.
     <h2 id="edt" style="margin-bottom:12px">Nuevo producto</h2>
     <label>Nombre<input id="f_n"></label>
     <label>Descripción<textarea id="f_d" rows="3"></textarea></label>
-    <div class="row"><label>Precio ($)<input id="f_p" type="number" step="0.01" inputmode="decimal"></label>
-    <label>Categoría<input id="f_c" list="cats" placeholder="Ej. Salchipapas"><datalist id="cats"></datalist></label></div>
+    <label>Precio ($)<input id="f_p" type="number" step="0.01" inputmode="decimal"></label>
     <div class="row"><label>Emoji (si no hay foto)<input id="f_e" value="🌭"></label>
     <label>Color de fondo<input id="f_col" type="color" value="#FFC145" style="height:44px;padding:3px"></label></div>
     <label>Foto del producto<input id="f_i" type="file" accept="image/*" onchange="previa(this)"></label>
@@ -98,13 +97,14 @@ const H=()=>({Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json'
 const b64=s=>btoa(unescape(encodeURIComponent(s)));
 const unb64=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
 async function ghGet(path){const r=await fetch(API+path+'?ref='+BRANCH+'&t='+Date.now(),{headers:H()});if(r.status===404)return null;if(r.status===401||r.status===403)throw new Error('Token inválido o sin permiso');if(!r.ok)throw new Error('Error '+r.status);return r.json()}
+async function errGH(r){let m='';try{m=(await r.json()).message||''}catch(e){}if([401,403,404].includes(r.status))return'Tu token no tiene permiso de ESCRITURA en SALCHISWEB (Contents: Read and write). '+m;return'Error '+r.status+' '+m}
 function ghPut(path,obj,s,m){const b={message:m,content:b64(JSON.stringify(obj,null,2)),branch:BRANCH};if(s)b.sha=s;return fetch(API+path,{method:'PUT',headers:H(),body:JSON.stringify(b)})}
 
 async function cargar(){const j=await ghGet(FILE);if(!j)throw new Error('No encuentro data/productos.json');sha=j.sha;data=JSON.parse(unb64(j.content));if(!data.productos)data.productos=[]}
 async function entrar(){
   TOKEN=$('tk').value.trim()||TOKEN; if(!TOKEN)return msg('Pega tu token');
   msg('Verificando…',0);
-  try{await cargar();localStorage.setItem('gh_token',TOKEN);msg('✅ Listo');abrirApp()}catch(e){msg('❌ '+e.message,4000)}
+  try{await cargar();localStorage.setItem('gh_token',TOKEN);msg('✅ Listo');abrirApp()}catch(e){msg('❌ '+e.message,8000)}
 }
 function abrirApp(){$('login').classList.add('hide');$('app').classList.remove('hide');$('salir').classList.remove('hide');pintar()}
 function salir(){localStorage.removeItem('gh_token');location.reload()}
@@ -114,11 +114,10 @@ function tab(n){[1,2].forEach(i=>{$('v'+i).classList.toggle('hide',i!==n);$('t'+
 function pintar(){
   $('cnt').textContent=data.productos.length;
   $('lista').innerHTML=data.productos.map((p,i)=>`<div class="it"><div class="im" style="background:${esc(p.color||'#FFE3A3')}">${p.imagen?`<img src="../${esc(p.imagen)}" alt="">`:esc(p.emoji||'🌭')}</div>
-  <div class="n"><b>${esc(p.nombre)}</b>${p.agotado?' <small>(agotado)</small>':''}<br><small>$${Number(p.precio).toFixed(2)} · ${esc(p.categoria||'Sin categoría')}</small></div>
+  <div class="n"><b>${esc(p.nombre)}</b>${p.agotado?' <small>(agotado)</small>':''}<br><small>$${Number(p.precio).toFixed(2)}</small></div>
   <button class="d" onclick="editar(${i})">Editar</button><button class="r" onclick="borrar(${i})">🗑</button></div>`).join('')||'<p style="padding:14px 0;color:#6b6256">Aún no hay productos.</p>';
-  $('cats').innerHTML=[...new Set(data.productos.map(p=>p.categoria).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
 }
-function form(p){$('f_n').value=p.nombre||'';$('f_d').value=p.descripcion||'';$('f_p').value=p.precio??'';$('f_c').value=p.categoria||'';$('f_e').value=p.emoji||'🌭';$('f_col').value=p.color||'#FFC145';$('f_a').checked=!!p.agotado;$('f_i').value='';imgActual=p.imagen||'';
+function form(p){$('f_n').value=p.nombre||'';$('f_d').value=p.descripcion||'';$('f_p').value=p.precio??'';$('f_e').value=p.emoji||'🌭';$('f_col').value=p.color||'#FFC145';$('f_a').checked=!!p.agotado;$('f_i').value='';imgActual=p.imagen||'';
   const pv=$('prev');if(imgActual){pv.src='../'+imgActual;pv.classList.remove('hide')}else pv.classList.add('hide');
   $('ed').classList.remove('hide');$('ed').scrollIntoView({behavior:'smooth'})}
 function nuevo(){idx=-1;$('edt').textContent='Nuevo producto';form({})}
@@ -130,14 +129,14 @@ async function subirImg(file,nombre){
   const slug=nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'producto';
   const path=`img/${slug}-${Date.now().toString(36)}.jpg`;
   const r=await fetch(API+path,{method:'PUT',headers:H(),body:JSON.stringify({message:'Imagen: '+nombre,content:await comprimir(file),branch:BRANCH})});
-  if(!r.ok)throw new Error('No se pudo subir la imagen');return path;
+  if(!r.ok)throw new Error(await errGH(r));return path;
 }
 async function publicar(texto){
   for(let t=0;t<2;t++){
     const r=await ghPut(FILE,data,sha,texto);
     if(r.ok){sha=(await r.json()).content.sha;return}
     if(r.status===409||r.status===422){const cur=data.productos;await cargar();data.productos=cur;continue}
-    throw new Error('No se pudo guardar ('+r.status+')');
+    throw new Error(await errGH(r));
   } throw new Error('Conflicto al guardar, intenta de nuevo');
 }
 async function guardar(){
@@ -147,16 +146,16 @@ async function guardar(){
   try{
     let imagen=imgActual;const f=$('f_i').files[0];if(f)imagen=await subirImg(f,nombre);
     const old=idx>=0?data.productos[idx]:{};
-    const p={id:old.id||'p'+Date.now().toString(36),nombre,descripcion:$('f_d').value.trim(),precio,imagen,emoji:$('f_e').value||'🌭',color:$('f_col').value,categoria:$('f_c').value.trim(),agotado:$('f_a').checked};
+    const p={id:old.id||'p'+Date.now().toString(36),nombre,descripcion:$('f_d').value.trim(),precio,imagen,emoji:$('f_e').value||'🌭',color:$('f_col').value,agotado:$('f_a').checked};
     idx>=0?data.productos[idx]=p:data.productos.push(p);
     await publicar((idx>=0?'Editar: ':'Nuevo: ')+nombre);
     cancelar();pintar();msg('✅ Publicado. Se verá en ~1 min',4000);
-  }catch(e){msg('❌ '+e.message,4000)}
+  }catch(e){msg('❌ '+e.message,8000)}
 }
 async function borrar(i){
   if(!confirm('¿Eliminar "'+data.productos[i].nombre+'"?'))return;
   const bak=data.productos[i];data.productos.splice(i,1);msg('Eliminando…',0);
-  try{await publicar('Eliminar: '+bak.nombre);pintar();msg('🗑 Eliminado',3000)}catch(e){data.productos.splice(i,0,bak);msg('❌ '+e.message,4000)}
+  try{await publicar('Eliminar: '+bak.nombre);pintar();msg('🗑 Eliminado',3000)}catch(e){data.productos.splice(i,0,bak);msg('❌ '+e.message,8000)}
 }
 
 /* ---------- VENTAS ---------- */
@@ -169,7 +168,7 @@ async function iniciarVentas(){
     const orden=[...ms].sort().reverse();
     $('mes').innerHTML=orden.map(m=>`<option value="${m}">${nombreMes(m)}</option>`).join('');
     await cargarMes(orden[0]);
-  }catch(e){msg('❌ '+e.message,4000)}
+  }catch(e){msg('❌ '+e.message,8000)}
 }
 function nombreMes(m){const[y,mm]=m.split('-');const s=new Date(y,mm-1,1).toLocaleDateString('es-MX',{month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1)}
 async function cargarMes(m){
@@ -199,11 +198,11 @@ async function mutar(mk,fn,texto){
     const j=await ghGet(VDIR+mk+'.json');const obj=j?JSON.parse(unb64(j.content)):{ventas:[]};if(!obj.ventas)obj.ventas=[];
     const err=fn(obj.ventas);if(err)throw new Error(err);
     const r=await ghPut(VDIR+mk+'.json',obj,j?j.sha:null,texto);
-    if(r.ok)return;if(r.status!==409&&r.status!==422)throw new Error('No se pudo guardar ('+r.status+')');
+    if(r.ok)return;if(r.status!==409&&r.status!==422)throw new Error(await errGH(r));
   }throw new Error('Conflicto al guardar, intenta de nuevo');
 }
-async function estado(id){msg('Guardando…',0);try{await mutar(mesActual,a=>{const v=a.find(x=>x.id===id);if(v)v.estado=v.estado==='cancelada'?'ok':'cancelada'},'Orden: cambio de estado');await cargarMes(mesActual);msg('✅ Listo')}catch(e){msg('❌ '+e.message,4000)}}
-async function quitar(id){if(!confirm('¿Eliminar esta orden del historial?'))return;msg('Eliminando…',0);try{await mutar(mesActual,a=>{const i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1)},'Orden eliminada');await cargarMes(mesActual);msg('🗑 Eliminada')}catch(e){msg('❌ '+e.message,4000)}}
+async function estado(id){msg('Guardando…',0);try{await mutar(mesActual,a=>{const v=a.find(x=>x.id===id);if(v)v.estado=v.estado==='cancelada'?'ok':'cancelada'},'Orden: cambio de estado');await cargarMes(mesActual);msg('✅ Listo')}catch(e){msg('❌ '+e.message,8000)}}
+async function quitar(id){if(!confirm('¿Eliminar esta orden del historial?'))return;msg('Eliminando…',0);try{await mutar(mesActual,a=>{const i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1)},'Orden eliminada');await cargarMes(mesActual);msg('🗑 Eliminada')}catch(e){msg('❌ '+e.message,8000)}}
 
 function parsear(txt){
   const L=txt.replace(/[*_]/g,'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean),g=re=>{for(const l of L){const m=l.match(re);if(m)return m[1].trim()}return''};
@@ -228,7 +227,7 @@ async function guardarOrden(){
     $('pega').value='';$('vista').innerHTML='';pend=null;
     const m=v.fecha.slice(0,7);if(![...$('mes').options].some(o=>o.value===m)){$('mes').insertAdjacentHTML('afterbegin',`<option value="${m}">${nombreMes(m)}</option>`)}
     await cargarMes(m);msg('✅ Orden guardada',3000);
-  }catch(e){msg('❌ '+e.message,4000)}
+  }catch(e){msg('❌ '+e.message,8000)}
 }
 function csv(){
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
