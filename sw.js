@@ -1,4 +1,4 @@
-const V='salchis-v3',CORE=['./','index.html','css/styles.css','js/app.js','img/LOGO.webp','manifest.json'];
+const V='salchis-v4',CORE=['./','index.html','css/styles.css','js/app.js','img/LOGO.webp','manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
