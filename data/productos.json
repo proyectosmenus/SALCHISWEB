@@ -10,17 +10,6 @@
       "color": "#ffc145",
       "categoria": "Salchipapas",
       "agotado": false
-    },
-    {
-      "id": "p5",
-      "nombre": "Refresco 600ml",
-      "descripcion": "Elige tu sabor favorito, bien frío.",
-      "precio": 25,
-      "imagen": "",
-      "emoji": "🥤",
-      "color": "#FFC145",
-      "categoria": "Bebidas",
-      "agotado": false
     }
   ]
 }
