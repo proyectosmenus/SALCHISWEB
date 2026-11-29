@@ -2,13 +2,12 @@
   "productos": [
     {
       "id": "p1",
-      "nombre": "Salchi Clásica",
+      "nombre": "Salchi DUO",
       "descripcion": "Salchicha dorada, papas, queso fundido y la salsa de la casa.",
-      "precio": 65,
-      "imagen": "img/salchi-clasica-mx14ohvg.jpg",
+      "precio": 190,
+      "imagen": "img/salchi-duo-mx15xhz3.jpg",
       "emoji": "🌭",
       "color": "#ffc145",
-      "categoria": "Salchipapas",
       "agotado": false
     },
     {
