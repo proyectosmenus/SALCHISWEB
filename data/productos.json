@@ -20,6 +20,16 @@
       "emoji": "🌭",
       "color": "#ffc145",
       "agotado": false
+    },
+    {
+      "id": "pmx15qeex",
+      "nombre": "Piratas (Queso y Arrachera)",
+      "descripcion": "",
+      "precio": 190,
+      "imagen": "img/piratas-queso-y-arrachera-mx15qd6y.jpg",
+      "emoji": "🌭",
+      "color": "#ffc145",
+      "agotado": false
     }
   ]
 }
