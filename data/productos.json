@@ -10,6 +10,16 @@
       "color": "#ffc145",
       "categoria": "Salchipapas",
       "agotado": false
+    },
+    {
+      "id": "pmx15piin",
+      "nombre": "Gringa Carne Al Pastor",
+      "descripcion": "",
+      "precio": 150,
+      "imagen": "img/gringa-carne-al-pastor-mx15ph6h.jpg",
+      "emoji": "🌭",
+      "color": "#ffc145",
+      "agotado": false
     }
   ]
 }
