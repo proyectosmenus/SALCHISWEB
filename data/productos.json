@@ -12,17 +12,6 @@
       "agotado": false
     },
     {
-      "id": "p2",
-      "nombre": "Salchi Especial",
-      "descripcion": "Doble salchicha, tocino crujiente, queso, cebolla caramelizada y aderezo.",
-      "precio": 95,
-      "imagen": "",
-      "emoji": "🌭",
-      "color": "#FF7A1A",
-      "categoria": "Salchipapas",
-      "agotado": false
-    },
-    {
       "id": "p3",
       "nombre": "Hot Dog Jumbo",
       "descripcion": "Salchicha jumbo, tocino, queso fundido y papas al hilo.",
