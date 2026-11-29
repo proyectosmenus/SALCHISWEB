@@ -12,17 +12,6 @@
       "agotado": false
     },
     {
-      "id": "p3",
-      "nombre": "Hot Dog Jumbo",
-      "descripcion": "Salchicha jumbo, tocino, queso fundido y papas al hilo.",
-      "precio": 60,
-      "imagen": "",
-      "emoji": "🌭",
-      "color": "#FFC145",
-      "categoria": "Hot Dogs",
-      "agotado": false
-    },
-    {
       "id": "p4",
       "nombre": "Papas Fritas Grandes",
       "descripcion": "Porción generosa de papas crujientes con sal y catsup.",
