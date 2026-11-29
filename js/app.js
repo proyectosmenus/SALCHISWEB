@@ -184,7 +184,7 @@ function enviarPedido(e) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');
   const orden = Math.floor(1000 + Math.random() * 9000);
   const fecha = `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-  let m = `🌭 *NUEVA ORDEN · LAS SALCHIS.COM*\n🧾 Orden: *#${orden}*\n🕒 Fecha: ${fecha}\n\n`;
+  let m = `*NUEVA ORDEN · LAS SALCHIS.COM*\n🧾 Orden: *#${orden}*\n🕒 Fecha: ${fecha}\n\n`;
   m += `👤 *Cliente:* ${nombre}\n📞 *Teléfono:* ${tel}\n`;
   if (dir) m += `🏠 *Dirección:* ${dir}\n`;
   if (ubi) m += `📍 *Ubicación:* ${ubi}\n`;
