@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Las Salchis.com · Menú</title>
+<meta name="description" content="Menú de Las Salchis.com. Arma tu pedido y envíalo por WhatsApp.">
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Las Salchis">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/LOGO.webp">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="header">
+  <a href="#" class="brand"><img src="img/LOGO.webp" alt="Las Salchis.com"><span>LAS <b>SALCHIS</b>.COM</span></a>
+  <div class="hbtns">
+    <button class="cart-btn" onclick="abrir('sheet-carrito')" aria-label="Carrito">🛒<i id="badge">0</i></button>
+  </div>
+</header>
+
+<div class="install" id="install" hidden><img src="img/icon-192.png" alt=""><p id="install-txt"></p><button class="btn-inst" id="install-btn" hidden onclick="instalar()">Instalar</button><button class="x" onclick="cerrarInstalar()" aria-label="Cerrar">✕</button></div>
+
+<section class="hero">
+  <div class="hero-txt">
+    <p class="kicker">🔥 Hecho al momento</p>
+    <h1>¡Antójate de <span>las mejores salchis!</span></h1>
+    <p>Toca un producto para verlo, agrégalo y pídelo por WhatsApp.</p>
+    <a href="#menu" class="btn-hero">Ver menú ↓</a>
+  </div>
+  <img src="img/LOGO.webp" alt="" class="hero-logo">
+</section>
+
+<nav class="chips" id="menu"><div id="filtros"></div></nav>
+<main class="wrap"><div id="productos"></div><p class="vacio" id="cargando">Cargando menú… 🌭</p></main>
+<footer class="footer">© <span id="year"></span> LAS SALCHIS.COM · Todos los derechos reservados</footer>
+
+<button class="cart-bar" id="cart-bar" onclick="abrir('sheet-carrito')">
+  <span id="bar-cant">0 productos</span><span>Ver carrito</span><strong id="bar-total">$0</strong>
+</button>
+
+<!-- DETALLE DE PRODUCTO -->
+<div class="overlay" id="sheet-detalle" onclick="if(event.target===this)cerrar('sheet-detalle')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <button class="x-float" onclick="cerrar('sheet-detalle')" aria-label="Cerrar">✕</button>
+    <div class="sheet-body nopad" id="detalle"></div>
+  </div>
+</div>
+
+<!-- CARRITO -->
+<div class="overlay" id="sheet-carrito" onclick="if(event.target===this)cerrar('sheet-carrito')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head"><h2>🛒 Tu pedido</h2><button onclick="cerrar('sheet-carrito')" aria-label="Cerrar">✕</button></div>
+    <div class="sheet-body" id="carrito-items"></div>
+    <div class="sheet-foot">
+      <div class="total"><span>Total</span><strong id="carrito-total">$0.00</strong></div>
+      <div class="acciones"><button class="btn-ghost" onclick="vaciarCarrito()">Vaciar</button>
+      <button class="btn-main" id="btn-continuar" onclick="abrirCheckout()">Continuar →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="overlay" id="sheet-checkout" onclick="if(event.target===this)cerrar('sheet-checkout')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sheet-head"><h2>📝 Tus datos</h2><button onclick="cerrar('sheet-checkout')" aria-label="Cerrar">✕</button></div>
+    <form class="sheet-body" id="form-pedido" onsubmit="enviarPedido(event)">
+      <div class="campo"><span class="lb">Nombre completo *</span><input id="nombre" required autocomplete="name" placeholder="Ej. Juan Pérez"></div>
+      <div class="campo"><span class="lb">Teléfono *</span><input id="telefono" type="tel" required autocomplete="tel" inputmode="tel" placeholder="Ej. 866 123 4567"></div>
+      <div class="campo"><span class="lb">Dirección completa</span><textarea id="direccion" rows="2" placeholder="Calle, número, colonia, referencias…"></textarea></div>
+      <p class="o">— o comparte tu ubicación —</p>
+      <button type="button" class="btn-loc" onclick="usarUbicacion()">📍 Usar mi ubicación actual</button>
+      <div class="campo"><span class="lb">Link de Google Maps</span><input id="ubicacion" type="url" placeholder="https://maps.google.com/…"></div>
+      <div class="campo"><span class="lb">Notas del pedido (opcional)</span><input id="notas" placeholder="Sin cebolla, con extra salsa…"></div>
+      <div class="total res"><span>Total</span><strong id="checkout-total">$0.00</strong></div>
+      <button type="submit" class="btn-wa">📲 Enviar pedido por WhatsApp</button>
+      <button type="button" class="btn-link" onclick="ir('sheet-checkout','sheet-carrito')">← Volver al carrito</button>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="js/app.js"></script>
+</body>
+</html>

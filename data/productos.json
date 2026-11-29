@@ -1,0 +1,9 @@
+{
+  "productos": [
+    { "id": "p1", "nombre": "Salchi Clásica", "descripcion": "Salchicha dorada, papas, queso fundido y la salsa de la casa.", "precio": 65, "imagen": "", "emoji": "🌭", "color": "#FFC145", "categoria": "Salchipapas", "agotado": false },
+    { "id": "p2", "nombre": "Salchi Especial", "descripcion": "Doble salchicha, tocino crujiente, queso, cebolla caramelizada y aderezo.", "precio": 95, "imagen": "", "emoji": "🌭", "color": "#FF7A1A", "categoria": "Salchipapas", "agotado": false },
+    { "id": "p3", "nombre": "Hot Dog Jumbo", "descripcion": "Salchicha jumbo, tocino, queso fundido y papas al hilo.", "precio": 60, "imagen": "", "emoji": "🌭", "color": "#FFC145", "categoria": "Hot Dogs", "agotado": false },
+    { "id": "p4", "nombre": "Papas Fritas Grandes", "descripcion": "Porción generosa de papas crujientes con sal y catsup.", "precio": 45, "imagen": "", "emoji": "🍟", "color": "#FF7A1A", "categoria": "Acompañantes", "agotado": false },
+    { "id": "p5", "nombre": "Refresco 600ml", "descripcion": "Elige tu sabor favorito, bien frío.", "precio": 25, "imagen": "", "emoji": "🥤", "color": "#FFC145", "categoria": "Bebidas", "agotado": false }
+  ]
+}

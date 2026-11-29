@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Admin · Las Salchis</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Poppins,sans-serif;background:#FFF8EC;color:#111;padding-bottom:60px}
+header{background:#111;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #FF7A1A;position:sticky;top:0;z-index:10}
+header b{color:#FF7A1A}header h1{font-size:1rem;font-weight:900}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:700}
+.p{background:#FF7A1A;color:#fff}.d{background:#111;color:#FFC145}.g{background:#eee}.r{background:#fde4e0;color:#b3261e}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+.box{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(0,0,0,.07);margin-bottom:14px}
+label{display:block;font-weight:600;font-size:.82rem;margin-bottom:10px}
+input,textarea,select{width:100%;margin-top:4px;padding:11px 12px;border:2px solid #eee;border-radius:12px;font:inherit;font-size:16px;background:#fff}
+input:focus,textarea:focus,select:focus{outline:0;border-color:#FF7A1A}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06)}.tabs button.on{background:#111;color:#FFC145}
+.it{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #f0ebe2}
+.it .im{width:54px;height:54px;border-radius:12px;background:#FFE3A3;display:flex;align-items:center;justify-content:center;font-size:1.7rem;overflow:hidden;flex:none}
+.it .im img{width:100%;height:100%;object-fit:cover}.it .n{flex:1;min-width:0}small{color:#6b6256}
+.it button{padding:8px 12px;font-size:.8rem}
+.hide{display:none!important}.msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:30px;font-size:.88rem;z-index:50;max-width:90%;text-align:center}
+ol{padding-left:20px;font-size:.88rem;line-height:1.7}code{background:#f3ede2;padding:1px 6px;border-radius:6px}
+#prev{max-height:130px;border-radius:12px;margin-top:8px}.chk{display:flex;gap:8px;align-items:center}.chk input{width:auto;margin:0}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.kpi{background:#FFF1D6;border-radius:14px;padding:12px}.kpi small{display:block;font-size:.72rem}.kpi b{font-size:1.25rem;font-weight:900;color:#E8590C}
+.day{margin-top:16px}.dh{display:flex;justify-content:space-between;background:#111;color:#FFC145;padding:10px 14px;border-radius:12px;font-weight:800;font-size:.9rem;text-transform:capitalize}
+details.o{border-bottom:1px solid #f0ebe2;padding:10px 4px}summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:.9rem;list-style:none}
+details.o .bd{font-size:.85rem;line-height:1.6;padding:8px 0 4px;color:#4d463c}.canc{opacity:.5;text-decoration:line-through}
+.bd a{color:#E8590C}.acc{display:flex;gap:8px;margin-top:8px}.acc button{padding:7px 12px;font-size:.78rem}
+.prev{background:#FFF1D6;border-radius:14px;padding:12px;font-size:.85rem;line-height:1.6;margin:10px 0}
+@media(min-width:600px){.cards{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<header><h1>LAS <b>SALCHIS</b> · Admin</h1><button class="g hide" id="salir" onclick="salir()">Salir</button></header>
+<div class="wrap">
+
+<div id="login" class="box">
+  <h2 style="margin-bottom:8px">🔐 Entrar</h2>
+  <p style="font-size:.88rem;margin-bottom:10px">Pega tu token de acceso de GitHub (solo se guarda en este dispositivo).</p>
+  <label>Token<input id="tk" type="password" placeholder="github_pat_…"></label>
+  <button class="p" onclick="entrar()" style="width:100%">Entrar al panel</button>
+  <details style="margin-top:14px;font-size:.85rem"><summary style="font-weight:700;cursor:pointer">¿Cómo saco mi token? (1 sola vez)</summary>
+  <ol style="margin-top:8px"><li>GitHub → tu foto → <b>Settings</b> → <b>Developer settings</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+  <li>Repository access: <b>Only select repositories</b> → <code>SALCHISWEB</code>.</li>
+  <li>Permissions → Repository → <b>Contents: Read and write</b>.</li>
+  <li>Expiration: elige el máximo. Generar, copiar y pegar aquí.</li></ol></details>
+</div>
+
+<div id="app" class="hide">
+ <div class="tabs"><button class="on" id="t1" onclick="tab(1)">🍔 Productos</button><button id="t2" onclick="tab(2)">🧾 Ventas</button></div>
+
+ <div id="v1">
+  <div class="box"><div class="row"><h2>Productos (<span id="cnt">0</span>)</h2><button class="p" onclick="nuevo()">+ Nuevo producto</button></div><div id="lista"></div></div>
+  <div id="ed" class="box hide">
+    <h2 id="edt" style="margin-bottom:12px">Nuevo producto</h2>
+    <label>Nombre<input id="f_n"></label>
+    <label>Descripción<textarea id="f_d" rows="3"></textarea></label>
+    <div class="row"><label>Precio ($)<input id="f_p" type="number" step="0.01" inputmode="decimal"></label>
+    <label>Categoría<input id="f_c" list="cats" placeholder="Ej. Salchipapas"><datalist id="cats"></datalist></label></div>
+    <div class="row"><label>Emoji (si no hay foto)<input id="f_e" value="🌭"></label>
+    <label>Color de fondo<input id="f_col" type="color" value="#FFC145" style="height:44px;padding:3px"></label></div>
+    <label>Foto del producto<input id="f_i" type="file" accept="image/*" onchange="previa(this)"></label>
+    <img id="prev" class="hide" alt="">
+    <label class="chk"><input id="f_a" type="checkbox"> Marcar como agotado</label>
+    <div class="row" style="margin-top:8px"><button class="g" onclick="cancelar()">Cancelar</button><button class="p" onclick="guardar()">💾 Guardar y publicar</button></div>
+  </div>
+ </div>
+
+ <div id="v2" class="hide">
+  <div class="box">
+    <h2 style="margin-bottom:6px">➕ Registrar orden</h2>
+    <p style="font-size:.82rem;color:#6b6256;margin-bottom:8px">Copia el mensaje que te llegó por WhatsApp, pégalo aquí y guárdalo en el historial.</p>
+    <textarea id="pega" rows="5" placeholder="Pega aquí el mensaje de la orden…"></textarea>
+    <div class="row" style="margin-top:8px"><button class="g" onclick="$('pega').value='';$('vista').innerHTML=''">Limpiar</button><button class="d" onclick="leer()">Leer orden</button></div>
+    <div id="vista"></div>
+  </div>
+  <div class="box">
+    <div class="row"><h2>📊 Historial de ventas</h2><select id="mes" onchange="cargarMes(this.value)"></select></div>
+    <div id="kpis"></div>
+    <div class="row" style="margin-top:6px"><button class="g" onclick="csv()">⬇️ Exportar CSV</button></div>
+    <div id="dias"></div>
+  </div>
+ </div>
+ <p style="font-size:.8rem;color:#6b6256;text-align:center">Los cambios en productos tardan ~1 minuto en verse en la página.</p>
+</div></div>
+<div class="msg hide" id="msg"></div>
+
+<script>
+const OWNER='proyectosmenus', REPO='SALCHISWEB', BRANCH='main', FILE='data/productos.json', VDIR='data/ventas/';
+const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+let TOKEN=localStorage.getItem('gh_token')||'', data={productos:[]}, sha='', idx=-1, imgActual='', ventas=[], mesActual='', pend=null;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mx=n=>Number(n).toLocaleString('es-MX',{style:'currency',currency:'MXN'});
+function msg(t,ms=2500){const m=$('msg');m.textContent=t;m.classList.remove('hide');clearTimeout(m._t);if(ms)m._t=setTimeout(()=>m.classList.add('hide'),ms)}
+const H=()=>({Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json'});
+const b64=s=>btoa(unescape(encodeURIComponent(s)));
+const unb64=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+async function ghGet(path){const r=await fetch(API+path+'?ref='+BRANCH+'&t='+Date.now(),{headers:H()});if(r.status===404)return null;if(r.status===401||r.status===403)throw new Error('Token inválido o sin permiso');if(!r.ok)throw new Error('Error '+r.status);return r.json()}
+function ghPut(path,obj,s,m){const b={message:m,content:b64(JSON.stringify(obj,null,2)),branch:BRANCH};if(s)b.sha=s;return fetch(API+path,{method:'PUT',headers:H(),body:JSON.stringify(b)})}
+
+async function cargar(){const j=await ghGet(FILE);if(!j)throw new Error('No encuentro data/productos.json');sha=j.sha;data=JSON.parse(unb64(j.content));if(!data.productos)data.productos=[]}
+async function entrar(){
+  TOKEN=$('tk').value.trim()||TOKEN; if(!TOKEN)return msg('Pega tu token');
+  msg('Verificando…',0);
+  try{await cargar();localStorage.setItem('gh_token',TOKEN);msg('✅ Listo');abrirApp()}catch(e){msg('❌ '+e.message,4000)}
+}
+function abrirApp(){$('login').classList.add('hide');$('app').classList.remove('hide');$('salir').classList.remove('hide');pintar()}
+function salir(){localStorage.removeItem('gh_token');location.reload()}
+function tab(n){[1,2].forEach(i=>{$('v'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)});if(n===2&&!$('mes').options.length)iniciarVentas()}
+
+/* ---------- PRODUCTOS ---------- */
+function pintar(){
+  $('cnt').textContent=data.productos.length;
+  $('lista').innerHTML=data.productos.map((p,i)=>`<div class="it"><div class="im" style="background:${esc(p.color||'#FFE3A3')}">${p.imagen?`<img src="../${esc(p.imagen)}" alt="">`:esc(p.emoji||'🌭')}</div>
+  <div class="n"><b>${esc(p.nombre)}</b>${p.agotado?' <small>(agotado)</small>':''}<br><small>$${Number(p.precio).toFixed(2)} · ${esc(p.categoria||'Sin categoría')}</small></div>
+  <button class="d" onclick="editar(${i})">Editar</button><button class="r" onclick="borrar(${i})">🗑</button></div>`).join('')||'<p style="padding:14px 0;color:#6b6256">Aún no hay productos.</p>';
+  $('cats').innerHTML=[...new Set(data.productos.map(p=>p.categoria).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+}
+function form(p){$('f_n').value=p.nombre||'';$('f_d').value=p.descripcion||'';$('f_p').value=p.precio??'';$('f_c').value=p.categoria||'';$('f_e').value=p.emoji||'🌭';$('f_col').value=p.color||'#FFC145';$('f_a').checked=!!p.agotado;$('f_i').value='';imgActual=p.imagen||'';
+  const pv=$('prev');if(imgActual){pv.src='../'+imgActual;pv.classList.remove('hide')}else pv.classList.add('hide');
+  $('ed').classList.remove('hide');$('ed').scrollIntoView({behavior:'smooth'})}
+function nuevo(){idx=-1;$('edt').textContent='Nuevo producto';form({})}
+function editar(i){idx=i;$('edt').textContent='Editar producto';form(data.productos[i])}
+function cancelar(){$('ed').classList.add('hide')}
+function previa(inp){const f=inp.files[0];if(!f)return;const pv=$('prev');pv.src=URL.createObjectURL(f);pv.classList.remove('hide')}
+function comprimir(file,max=900){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82).split(',')[1])};im.onerror=rej;im.src=URL.createObjectURL(file)})}
+async function subirImg(file,nombre){
+  const slug=nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'producto';
+  const path=`img/${slug}-${Date.now().toString(36)}.jpg`;
+  const r=await fetch(API+path,{method:'PUT',headers:H(),body:JSON.stringify({message:'Imagen: '+nombre,content:await comprimir(file),branch:BRANCH})});
+  if(!r.ok)throw new Error('No se pudo subir la imagen');return path;
+}
+async function publicar(texto){
+  for(let t=0;t<2;t++){
+    const r=await ghPut(FILE,data,sha,texto);
+    if(r.ok){sha=(await r.json()).content.sha;return}
+    if(r.status===409||r.status===422){const cur=data.productos;await cargar();data.productos=cur;continue}
+    throw new Error('No se pudo guardar ('+r.status+')');
+  } throw new Error('Conflicto al guardar, intenta de nuevo');
+}
+async function guardar(){
+  const nombre=$('f_n').value.trim(),precio=parseFloat($('f_p').value);
+  if(!nombre||isNaN(precio))return msg('Falta nombre o precio',3000);
+  msg('Guardando…',0);
+  try{
+    let imagen=imgActual;const f=$('f_i').files[0];if(f)imagen=await subirImg(f,nombre);
+    const old=idx>=0?data.productos[idx]:{};
+    const p={id:old.id||'p'+Date.now().toString(36),nombre,descripcion:$('f_d').value.trim(),precio,imagen,emoji:$('f_e').value||'🌭',color:$('f_col').value,categoria:$('f_c').value.trim(),agotado:$('f_a').checked};
+    idx>=0?data.productos[idx]=p:data.productos.push(p);
+    await publicar((idx>=0?'Editar: ':'Nuevo: ')+nombre);
+    cancelar();pintar();msg('✅ Publicado. Se verá en ~1 min',4000);
+  }catch(e){msg('❌ '+e.message,4000)}
+}
+async function borrar(i){
+  if(!confirm('¿Eliminar "'+data.productos[i].nombre+'"?'))return;
+  const bak=data.productos[i];data.productos.splice(i,1);msg('Eliminando…',0);
+  try{await publicar('Eliminar: '+bak.nombre);pintar();msg('🗑 Eliminado',3000)}catch(e){data.productos.splice(i,0,bak);msg('❌ '+e.message,4000)}
+}
+
+/* ---------- VENTAS ---------- */
+const p2=n=>String(n).padStart(2,'0');
+const mesDe=d=>d.getFullYear()+'-'+p2(d.getMonth()+1);
+async function iniciarVentas(){
+  try{
+    const lst=await ghGet('data/ventas');
+    const ms=new Set((lst||[]).map(f=>f.name.match(/^(\d{4}-\d{2})\.json$/)?.[1]).filter(Boolean));ms.add(mesDe(new Date()));
+    const orden=[...ms].sort().reverse();
+    $('mes').innerHTML=orden.map(m=>`<option value="${m}">${nombreMes(m)}</option>`).join('');
+    await cargarMes(orden[0]);
+  }catch(e){msg('❌ '+e.message,4000)}
+}
+function nombreMes(m){const[y,mm]=m.split('-');const s=new Date(y,mm-1,1).toLocaleDateString('es-MX',{month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1)}
+async function cargarMes(m){
+  mesActual=m;$('mes').value=m;
+  const j=await ghGet(VDIR+m+'.json');ventas=j?JSON.parse(unb64(j.content)).ventas||[]:[];
+  pintarVentas();
+}
+function pintarVentas(){
+  const ok=ventas.filter(v=>v.estado!=='cancelada'),tot=ok.reduce((s,v)=>s+v.total,0);
+  const prod={};ok.forEach(v=>v.items.forEach(i=>prod[i.nombre]=(prod[i.nombre]||0)+i.cantidad));
+  const top=Object.entries(prod).sort((a,b)=>b[1]-a[1])[0];
+  $('kpis').innerHTML=`<div class="cards"><div class="kpi"><small>Ventas del mes</small><b>${mx(tot)}</b></div><div class="kpi"><small>Órdenes</small><b>${ok.length}</b></div>
+   <div class="kpi"><small>Ticket promedio</small><b>${mx(ok.length?tot/ok.length:0)}</b></div><div class="kpi"><small>Más vendido</small><b style="font-size:.95rem">${top?esc(top[0])+' ('+top[1]+')':'—'}</b></div></div>`;
+  const dias={};ventas.forEach(v=>(dias[v.fecha.slice(0,10)]||=[]).push(v));
+  $('dias').innerHTML=Object.keys(dias).sort().reverse().map(d=>{
+    const l=dias[d].sort((a,b)=>b.fecha.localeCompare(a.fecha)),act=l.filter(v=>v.estado!=='cancelada'),[y,m,dd]=d.split('-');
+    const nom=new Date(y,m-1,dd).toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'});
+    return `<div class="day"><div class="dh"><span>${nom}</span><span>${act.length} órd. · ${mx(act.reduce((s,v)=>s+v.total,0))}</span></div>`+l.map(v=>`
+     <details class="o"><summary class="${v.estado==='cancelada'?'canc':''}"><span>#${esc(v.orden)} · ${esc(v.cliente)}</span><span>${v.fecha.slice(11)} · ${mx(v.total)}</span></summary>
+      <div class="bd">${v.items.map(i=>`▪️ ${i.cantidad} x ${esc(i.nombre)} — ${mx(i.cantidad*i.precio)}`).join('<br>')}<br>
+      📞 ${esc(v.telefono)}${v.direccion?'<br>🏠 '+esc(v.direccion):''}${v.ubicacion?`<br>📍 <a href="${esc(v.ubicacion)}" target="_blank" rel="noopener">Ver en mapa</a>`:''}${v.notas?'<br>📝 '+esc(v.notas):''}
+      <div class="acc"><button class="g" onclick="estado('${esc(v.id)}')">${v.estado==='cancelada'?'↩️ Reactivar':'🚫 Cancelar'}</button><button class="r" onclick="quitar('${esc(v.id)}')">🗑 Eliminar</button></div></div></details>`).join('')+'</div>';
+  }).join('')||'<p style="padding:14px 0;color:#6b6256">No hay ventas registradas este mes.</p>';
+}
+async function mutar(mk,fn,texto){
+  for(let t=0;t<3;t++){
+    const j=await ghGet(VDIR+mk+'.json');const obj=j?JSON.parse(unb64(j.content)):{ventas:[]};if(!obj.ventas)obj.ventas=[];
+    const err=fn(obj.ventas);if(err)throw new Error(err);
+    const r=await ghPut(VDIR+mk+'.json',obj,j?j.sha:null,texto);
+    if(r.ok)return;if(r.status!==409&&r.status!==422)throw new Error('No se pudo guardar ('+r.status+')');
+  }throw new Error('Conflicto al guardar, intenta de nuevo');
+}
+async function estado(id){msg('Guardando…',0);try{await mutar(mesActual,a=>{const v=a.find(x=>x.id===id);if(v)v.estado=v.estado==='cancelada'?'ok':'cancelada'},'Orden: cambio de estado');await cargarMes(mesActual);msg('✅ Listo')}catch(e){msg('❌ '+e.message,4000)}}
+async function quitar(id){if(!confirm('¿Eliminar esta orden del historial?'))return;msg('Eliminando…',0);try{await mutar(mesActual,a=>{const i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1)},'Orden eliminada');await cargarMes(mesActual);msg('🗑 Eliminada')}catch(e){msg('❌ '+e.message,4000)}}
+
+function parsear(txt){
+  const L=txt.replace(/[*_]/g,'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean),g=re=>{for(const l of L){const m=l.match(re);if(m)return m[1].trim()}return''};
+  const num=s=>parseFloat(String(s).replace(/,/g,''))||0;
+  const orden=g(/Orden:?\s*#?(\d+)/i),cliente=g(/Cliente:\s*(.+)/i),telefono=g(/Tel[eé]fono:\s*(.+)/i),direccion=g(/Direcci[oó]n:\s*(.+)/i),ubicacion=g(/Ubicaci[oó]n[^:]*:\s*(\S+)/i),notas=g(/Notas:\s*(.+)/i);
+  const tot=num(g(/TOTAL:?\s*\$?\s*([\d.,]+)/i));
+  const items=[];L.forEach(l=>{const m=l.match(/(\d+)\s*x\s+(.+?)\s+[—–-]+\s+\$?\s*([\d.,]+)\s*$/i);if(m){const c=+m[1];items.push({nombre:m[2].trim(),cantidad:c,precio:+(num(m[3])/c).toFixed(2)})}});
+  let f=new Date();const fm=txt.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})/);if(fm)f=new Date(+fm[3],fm[2]-1,+fm[1],+fm[4],+fm[5]);
+  const fecha=`${f.getFullYear()}-${p2(f.getMonth()+1)}-${p2(f.getDate())} ${p2(f.getHours())}:${p2(f.getMinutes())}`;
+  return{id:fecha+'|'+orden+'|'+telefono.replace(/\D/g,''),orden:orden||'—',fecha,cliente,telefono,direccion,ubicacion,notas,items,total:tot||items.reduce((s,i)=>s+i.cantidad*i.precio,0),estado:'ok'};
+}
+function leer(){
+  const v=parsear($('pega').value);
+  if(!v.items.length||!v.cliente){pend=null;$('vista').innerHTML='<p style="color:#b3261e;font-size:.85rem;margin-top:8px">No pude leer la orden. Pega el mensaje completo tal como llegó.</p>';return}
+  pend=v;
+  $('vista').innerHTML=`<div class="prev"><b>Orden #${esc(v.orden)}</b> · ${esc(v.fecha)}<br>👤 ${esc(v.cliente)} · 📞 ${esc(v.telefono)}<br>${v.items.map(i=>`▪️ ${i.cantidad} x ${esc(i.nombre)}`).join('<br>')}<br><b>Total: ${mx(v.total)}</b></div><button class="p" style="width:100%" onclick="guardarOrden()">💾 Guardar en historial</button>`;
+}
+async function guardarOrden(){
+  if(!pend)return;const v=pend;msg('Guardando…',0);
+  try{
+    await mutar(v.fecha.slice(0,7),a=>{if(a.some(x=>x.id===v.id))return'Esa orden ya estaba registrada';a.push(v)},'Orden #'+v.orden);
+    $('pega').value='';$('vista').innerHTML='';pend=null;
+    const m=v.fecha.slice(0,7);if(![...$('mes').options].some(o=>o.value===m)){$('mes').insertAdjacentHTML('afterbegin',`<option value="${m}">${nombreMes(m)}</option>`)}
+    await cargarMes(m);msg('✅ Orden guardada',3000);
+  }catch(e){msg('❌ '+e.message,4000)}
+}
+function csv(){
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const rows=[['Fecha','Orden','Cliente','Teléfono','Dirección','Ubicación','Productos','Notas','Total','Estado'],...ventas.sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(v=>[v.fecha,v.orden,v.cliente,v.telefono,v.direccion,v.ubicacion,v.items.map(i=>i.cantidad+'x '+i.nombre).join(' | '),v.notas,v.total,v.estado==='cancelada'?'Cancelada':'Vendida'])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='ventas-'+mesActual+'.csv';a.click();
+}
+if(TOKEN){cargar().then(abrirApp).catch(()=>{localStorage.removeItem('gh_token');TOKEN=''})}
+</script></body></html>
