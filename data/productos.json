@@ -30,6 +30,16 @@
       "emoji": "🌭",
       "color": "#ffc145",
       "agotado": false
+    },
+    {
+      "id": "pmx15tgbh",
+      "nombre": "Monster Dogo",
+      "descripcion": "",
+      "precio": 120,
+      "imagen": "img/monster-dogo-mx15tf6i.jpg",
+      "emoji": "🌭",
+      "color": "#ffc145",
+      "agotado": false
     }
   ]
 }
