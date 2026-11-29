@@ -33,27 +33,9 @@ function tarjeta(p, i) {
 }
 function render() {
   $('cargando').style.display = 'none';
-  if (!productos.length) { $('productos').innerHTML = '<p class="vacio">Pronto tendremos el menú aquí 🍽️</p>'; $('menu').style.display = 'none'; return; }
-  const grupos = {};
-  productos.forEach(p => (grupos[p.categoria || 'Otros'] ||= []).push(p));
-  const nombres = Object.keys(grupos);
-  $('productos').innerHTML = nombres.map((c, k) => `
-    <section class="sec" id="cat-${k}" data-k="${k}">
-      ${nombres.length > 1 ? `<h2 class="sec-t">${esc(c)}</h2>` : ''}
-      <div class="grid">${grupos[c].map(tarjeta).join('')}</div>
-    </section>`).join('');
-  const ch = $('filtros'), nav = $('menu');
-  if (nombres.length < 2) { nav.style.display = 'none'; return; }
-  nav.style.display = '';
-  ch.innerHTML = nombres.map((c, k) => `<button class="chip ${k === 0 ? 'on' : ''}" data-k="${k}">${esc(c)}</button>`).join('');
-  ch.querySelectorAll('.chip').forEach(b => b.onclick = () => $('cat-' + b.dataset.k).scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  const io = new IntersectionObserver(es => es.forEach(en => {
-    if (en.isIntersecting) {
-      ch.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x.dataset.k === en.target.dataset.k));
-      const a = ch.querySelector('.chip.on'); if (a) ch.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
-    }
-  }), { rootMargin: '-35% 0px -60% 0px' });
-  document.querySelectorAll('.sec').forEach(s => io.observe(s));
+  $('productos').innerHTML = productos.length
+    ? `<div class="grid">${[...productos].sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es', { sensitivity: 'base' })).map(tarjeta).join('')}</div>`
+    : '<p class="vacio">Pronto tendremos el menú aquí 🍽️</p>';
 }
 
 /* ===== DETALLE ===== */
@@ -66,7 +48,6 @@ function abrirDetalle(id) {
       <div class="fb" style="display:${p.imagen ? 'none' : 'flex'}">${esc(p.emoji || '🌭')}</div>
     </div>
     <div class="dinfo">
-      ${p.categoria ? `<span class="cat">${esc(p.categoria)}</span>` : ''}
       <h2>${esc(p.nombre)}</h2><div class="dp">${money(p.precio)}</div>
       <p class="dd">${esc(p.descripcion || 'Sin descripción.')}</p>
     </div>
