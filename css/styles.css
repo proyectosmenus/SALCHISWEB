@@ -148,3 +148,23 @@ input,textarea{-webkit-user-select:text;user-select:text;font-size:16px!importan
 .install .x{background:none;color:#fff;font-size:1rem;padding:6px}
 .btn-inst{background:var(--or);color:#fff;font-weight:800;padding:9px 16px;border-radius:12px}
 .btn-inst[hidden]{display:none}
+
+/* ===== v4: entrega a domicilio / retiro + redes ===== */
+.hide{display:none!important}
+.hbtns{gap:6px}
+.hbtns .icon-btn{width:38px;height:38px;border-radius:12px;background:var(--ye);display:flex;align-items:center;justify-content:center;font-size:1.15rem;text-decoration:none;color:var(--bk);font-weight:900;flex:none;transition:transform .2s}
+.hbtns .icon-btn:active{transform:scale(.9)}
+@media(max-width:400px){.brand span{display:none}}
+
+.entrega-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.et{background:#fff;border:2px solid #e8e1d4;border-radius:14px;padding:12px 8px;font-weight:700;font-size:.85rem;color:var(--bk);transition:.2s;line-height:1.2}
+.et.on{background:var(--bk);color:var(--ye);border-color:var(--bk)}
+.et:active{transform:scale(.97)}
+
+.local-info{background:#fffaf2;border:2px dashed var(--ye);border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:.92rem;line-height:1.5}
+.local-info b{display:block;margin-bottom:6px;color:var(--bk)}
+.local-info a{color:var(--or2);font-weight:800;text-decoration:none}
+
+.footer-links{display:flex;justify-content:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.footer-links a{color:var(--bk);font-weight:700;text-decoration:none;background:#fff;padding:9px 16px;border-radius:14px;box-shadow:var(--sh);font-size:.85rem;transition:transform .2s}
+.footer-links a:active{transform:scale(.95)}
